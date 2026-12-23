@@ -19,6 +19,14 @@
 - [Bun](https://bun.sh/)；
 - 7-Zip，命令行可运行 `7z`。
 
+Linux 用户请使用发行版包管理器安装 Bash 和 7-Zip 命令行工具，并安装 Bun（可按 [Bun 官方 Linux 安装说明](https://bun.sh/docs/installation) 操作）。确认 `7z` 在 `PATH` 中可用；若命令不在 `PATH`，可在 `config.json` 的 `sevenZipPath` 中填写其完整路径。Ubuntu/Debian 系可安装发行版提供的 `7zip` 包（较旧发行版可使用提供 `7z` 命令的 p7zip 包）。
+
+```bash
+command -v bash
+command -v 7z
+bun --version
+```
+
 文件查询由程序直接使用系统目录枚举完成，不依赖 Everything。安装或未安装 Everything 都不影响运行；当 `archiveDir` 位于 `asmrDir` 内时，`author`/`archives` 两个范围会合并为一次根目录扫描，再在内存中按路径分组，避免重复读取硬盘。`author` 模式还会让网站查询和本地文件扫描同时进行。
 
 下载模式在所有平台都直接读取网站文件树，并下载其中的全部资源，不会在 MP3、WAV、FLAC 或其他资源之间做互斥筛选。文件响应以分块流直接写入磁盘，避免并发下载大文件时占用过多内存；文件名会经过安全清洗。代理、重试、下载并发和 API 限速均通过项目的 `config.json` 配置。502、503、504 和 429 会使用较长的指数退避；资源服务器持续返回 503 时，本轮下载会停止并保留临时文件，稍后重新运行即可续传。每次下载的都是整部作品，不会只补缺失文件。
@@ -31,6 +39,15 @@
 
 复制配置模板并编辑根目录的 `config.json`。该文件包含本机路径，不会被 Git 跟踪：
 
+Linux/macOS：
+
+```bash
+cp config.example.json config.json
+${EDITOR:-vi} config.json
+```
+
+Windows PowerShell：
+
 ```powershell
 Copy-Item config.example.json config.json
 ```
@@ -40,9 +57,9 @@ Copy-Item config.example.json config.json
 ```json
 {
   "author": "作者名",
-  "archiveDir": "D:/path/to/archives",
-  "asmrDir": "D:/path/to/asmr",
-  "downloadDir": "D:/path/to/downloads",
+  "archiveDir": "/path/to/archives",
+  "asmrDir": "/path/to/asmr",
+  "downloadDir": "/path/to/downloads",
   "outputDir": "./output",
   "sevenZipPath": "7z",
   "maxDownloadSize": "100 GB",
@@ -74,11 +91,32 @@ Copy-Item config.example.json config.json
 
 相对路径均以配置文件所在目录为基准。
 
+模板中的 `/path/to/...` 是占位路径；请替换成机器上实际存在的目录。JSON 路径不要写 `~`，程序不会展开它。
+
 `author` 和 `archives` 会原子替换检查结果并清理 `outputDir` 中的其他文件；`download` 会先读取并保留这些结果文件，再清理其他内容。`find` 和 `download-authors` 只覆盖各自的结果文件，不会清理 `outputDir` 中的其他内容。安全校验会阻止把 `outputDir` 配置为磁盘根目录、项目目录、音声目录或其上级目录。
 
 `author` 和 `archives` 启动时会先只读检查 `archiveDir` 和 `asmrDir`；`find` 至少要求 `asmrDir` 存在且包含作者子目录。如果待扫描目录不存在或不是文件夹，程序会立即报错，不会创建该目录、清空 `outputDir`、请求 API 或执行其他操作。项目内已提供空的 `./asmr` 目录；使用其他资料库时请修改配置。验证通过后才会创建 `outputDir`。`download` 和 `download-authors` 会自动创建缺失的 `outputDir`、`downloadDir` 和下载临时目录。
 
 ## 运行流程
+
+Linux 下可直接在 shell 中运行所有 Bun 命令，例如：
+
+```bash
+bun run author
+bun run download-legacy
+bun run find
+bun run download-authors
+```
+
+以下项目辅助脚本提供 Windows `.bat` 的 Bash 对应版本。可在项目根目录运行这些示例；从其他当前目录调用时，请将 `tools/...` 替换为脚本的完整路径：
+
+```bash
+bash tools/zip.sh "/path/to/download/作者名"
+bash tools/zip-download.sh
+bash tools/rezip.sh
+```
+
+`zip.sh` 和 `zip-download.sh` 在新归档成功安装后会删除已压缩的源目录；请确认目标和备份状态后再运行。`rezip.sh` 会安全地重打包 `tools/` 目录下的 7z 文件，并在替换失败时尝试恢复旧归档。Windows 用户继续使用 `tools/zip.bat`、`tools/zip-download.bat` 和 `tools/rezip.bat`。
 
 ### 批量下载某位作者的音声
 

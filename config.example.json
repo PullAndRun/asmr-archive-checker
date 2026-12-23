@@ -1,8 +1,8 @@
 {
   "author": "作者名",
-  "archiveDir": "D:/path/to/archives",
-  "asmrDir": "D:/path/to/asmr",
-  "downloadDir": "D:/path/to/downloads",
+  "archiveDir": "/path/to/archives",
+  "asmrDir": "/path/to/asmr",
+  "downloadDir": "/path/to/downloads",
   "outputDir": "./output",
   "sevenZipPath": "7z",
   "maxDownloadSize": "100 GB",

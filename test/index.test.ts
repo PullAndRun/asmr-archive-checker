@@ -98,8 +98,8 @@ describe("下载器调用", () => {
         ],
       },
     ])).toEqual([
-      { url: "https://example.com/1", relativePath: "文本_目录\\问题_.txt" },
-      { url: "https://example.com/2", relativePath: "文本_目录\\问题_ (2).txt" },
+      { url: "https://example.com/1", relativePath: join("文本_目录", "问题_.txt") },
+      { url: "https://example.com/2", relativePath: join("文本_目录", "问题_ (2).txt") },
     ]);
   });
 
